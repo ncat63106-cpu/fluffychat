@@ -1,0 +1,25 @@
+name: Crear llave
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  llave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generar llave cifrada
+        env:
+          LLAVE_CLAVE: ${{ secrets.LLAVE_CLAVE }}
+        run: |
+          [ -n "$LLAVE_CLAVE" ] || { echo "Falta el secreto LLAVE_CLAVE"; exit 1; }
+          [ ! -f keys/debug.keystore.enc ] || { echo "La llave ya existe"; exit 1; }
+          mkdir -p keys
+          keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in debug.keystore -out keys/debug.keystore.enc -pass env:LLAVE_CLAVE
+          rm debug.keystore
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add keys/debug.keystore.enc
+          git commit -m "Agregar llave de firma cifrada"
+          git push
