@@ -45,10 +45,23 @@ abstract class FluffyThemes {
     Brightness brightness, [
     Color? seed,
   ]) {
-    final colorScheme = ColorScheme.fromSeed(
+      final baseScheme = ColorScheme.fromSeed(
       brightness: brightness,
-      seedColor: seed ?? Color(AppSettings.colorSchemeSeedInt.value),
+      seedColor: seed ?? (brightness == Brightness.dark ? const Color(0xFFE53935) : const Color(0xFF1E6FE0)),
       dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
+    );
+    final lunactDark = brightness == Brightness.dark;
+    final colorScheme = baseScheme.copyWith(
+      primary: lunactDark ? const Color(0xFFE53935) : const Color(0xFF1E6FE0),
+      onPrimary: Colors.white,
+      surface: lunactDark ? const Color(0xFF0B0B0B) : Colors.white,
+      onSurface: lunactDark ? const Color(0xFFF4F4F4) : const Color(0xFF101828),
+      onSurfaceVariant: lunactDark ? const Color(0xFF9B9B9B) : const Color(0xFF5B6678),
+      surfaceContainerLowest: lunactDark ? const Color(0xFF0B0B0B) : Colors.white,
+      surfaceContainerLow: lunactDark ? const Color(0xFF121212) : const Color(0xFFF6F9FD),
+      surfaceContainer: lunactDark ? const Color(0xFF171717) : const Color(0xFFF1F5FB),
+      surfaceContainerHigh: lunactDark ? const Color(0xFF1E1E1E) : const Color(0xFFE8EFF9),
+      surfaceContainerHighest: lunactDark ? const Color(0xFF262626) : const Color(0xFFDCE5F2),
     );
     final isColumnMode = FluffyThemes.isColumnMode(context);
     final dividerColor = brightness == Brightness.dark
