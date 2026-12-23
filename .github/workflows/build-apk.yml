@@ -6,6 +6,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Usar llave de firma fija
+        env:
+          LLAVE_CLAVE: ${{ secrets.LLAVE_CLAVE }}
+        run: |
+          mkdir -p ~/.android
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in keys/debug.keystore.enc -out ~/.android/debug.keystore -pass env:LLAVE_CLAVE
       - name: Leer version de Flutter
         run: echo "FLUTTER_VERSION=$(jq -r .flutter .fvmrc)" >> $GITHUB_ENV
       - uses: actions/setup-java@v4
